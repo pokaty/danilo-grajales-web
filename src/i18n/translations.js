@@ -16,12 +16,12 @@ export const translations = {
   es: {
     brand: {
       name: 'Danilo Grajales',
-      tagline: 'Atelier de Arte',
+      tagline: 'Taller de Arte',
     },
     nav: {
       home: 'Inicio',
       biography: 'Biografía',
-      galleries: 'Galerías',
+      galleries: 'Galería de obras',
       commissions: 'Encargos',
       contact: 'Contacto',
       openMenu: 'Abrir menú de navegación',
@@ -31,21 +31,30 @@ export const translations = {
     hero: {
       exploreCta: 'Explorar obras',
       commissionCta: 'Solicitar encargo',
+      scrollHint: 'Descubrir',
     },
     biography: {
       eyebrow: 'El artista',
       title: 'Biografía',
+      photoAlt: 'Retrato del artista Danilo Grajales',
       commissionCta: 'Consultar un encargo',
     },
     categories: {
       eyebrow: 'Colecciones',
-      title: 'Galerías de obras',
+      title: 'Galería de obras',
+      subtitle: 'Explora las colecciones principales de pintura al óleo, carboncillo y retratos.',
       viewGallery: 'Ver galería',
+      worksCount: (count) => (count === 1 ? '1 obra' : `${count} obras`),
     },
     gallery: {
       backToHome: 'Volver al inicio',
       emptyState: 'Aún no hay obras publicadas en esta categoría.',
       inquireButton: 'Consultar',
+      placeholderBadge: 'Vista previa de ruta · Fase 2',
+      placeholderNotice:
+        'Esta es la plantilla base de la galería. En la siguiente fase agregaremos aquí la cuadrícula de obras 4:3, los filtros de Arte equino y el botón Consultar por WhatsApp.',
+      notFoundTitle: 'Galería no encontrada',
+      notFoundDescription: 'La categoría que buscas no existe o fue movida.',
       filters: {
         all: 'Todas',
         oil: 'Óleo',
@@ -91,12 +100,12 @@ export const translations = {
   en: {
     brand: {
       name: 'Danilo Grajales',
-      tagline: 'Art Atelier',
+      tagline: 'Art Studio',
     },
     nav: {
       home: 'Home',
       biography: 'Biography',
-      galleries: 'Galleries',
+      galleries: 'Artwork Gallery',
       commissions: 'Commissions',
       contact: 'Contact',
       openMenu: 'Open navigation menu',
@@ -106,21 +115,30 @@ export const translations = {
     hero: {
       exploreCta: 'Explore works',
       commissionCta: 'Request a commission',
+      scrollHint: 'Discover',
     },
     biography: {
       eyebrow: 'The artist',
       title: 'Biography',
+      photoAlt: 'Portrait of artist Danilo Grajales',
       commissionCta: 'Inquire about a commission',
     },
     categories: {
       eyebrow: 'Collections',
-      title: 'Artwork Galleries',
+      title: 'Artwork Gallery',
+      subtitle: 'Explore the main collections of oil paintings, charcoal studies, and portraits.',
       viewGallery: 'View gallery',
+      worksCount: (count) => (count === 1 ? '1 work' : `${count} works`),
     },
     gallery: {
       backToHome: 'Back to home',
       emptyState: 'There are no published artworks in this category yet.',
       inquireButton: 'Inquire',
+      placeholderBadge: 'Route preview · Phase 2',
+      placeholderNotice:
+        'This is the base gallery template. In the next phase we will add the 4:3 artwork grid, Equine Art filters, and the WhatsApp Inquire button here.',
+      notFoundTitle: 'Gallery not found',
+      notFoundDescription: 'The category you are looking for does not exist or was moved.',
       filters: {
         all: 'All',
         oil: 'Oil',

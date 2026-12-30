@@ -20,8 +20,8 @@ export const mockSiteSettings = {
     'Danilo Grajales es un artista colombiano dedicado a inmortalizar la nobleza del caballo, la devoción del arte sacro y la expresión íntima del retrato. Trabaja principalmente al óleo sobre lienzo y al carboncillo, creando piezas únicas bajo encargo.',
   bio_en:
     'Danilo Grajales is a Colombian artist dedicated to immortalizing the nobility of horses, the devotion of sacred art, and the intimate expression of portraiture. Working primarily in oil on canvas and charcoal, he creates one-of-a-kind commissioned pieces.',
-  // Imagen temporal mientras se sube la foto oficial de Danilo en el panel admin
-  bio_image_url: '/demo/retrato-01.jpg',
+  // Foto del artista ubicada en `public/demo/biografia.jpg`
+  bio_image_url: '/demo/biografia.jpg',
   // Formato sin espacios ni símbolo `+` para armar enlaces `https://wa.me/573113070624?text=...`
   whatsapp_number: '573113070624',
   contact_email: 'contacto@danilograjales.com',

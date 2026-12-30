@@ -1,23 +1,46 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { DEFAULT_LANGUAGE, translations } from '../i18n/translations';
 
 /**
  * Barra de navegación principal del sitio público.
  *
- * Recibe `lang` y `onChangeLang` desde App.jsx para mantener un único estado
- * de idioma compartido por toda la aplicación (patrón "lifting state up" en React).
+ * Comportamiento visual según contexto:
+ * - En la página de inicio (`/`) y en la parte superior (`scrollY < 40`): es transparente
+ *   con texto en `marfil`, fundiéndose sobre la pintura del Hero como una sola pieza.
+ * - Al hacer scroll (`scrollY >= 40`), al abrir el menú móvil o en cualquier otra ruta
+ *   (ej. `/galeria/:slug`): transiciona suavemente a fondo `marfil/95` con texto `carbon`.
  */
 export default function Navbar({ lang = DEFAULT_LANGUAGE, onChangeLang }) {
   // Controla si el menú desplegable móvil está abierto o cerrado en pantallas pequeñas
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  // Controla si el usuario ya bajó al menos 40px para activar el fondo sólido del Navbar
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  const { pathname } = useLocation();
+  const isHomePage = pathname === '/';
+
+  // Escucha el scroll vertical de la ventana para alternar entre modo transparente y sólido.
+  // Usamos `{ passive: true }` para avisar al navegador que no bloquearemos el desplazamiento,
+  // mejorando la fluidez especialmente en celulares.
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY >= 40);
+    };
+
+    // Evaluamos el estado inicial al montar o cambiar de ruta
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [pathname]);
+
+  // Solo mostramos la barra transparente si estamos en `/`, arriba del todo y con el menú
+  // móvil cerrado (al abrir el menú móvil pasamos a fondo sólido para mantener legibilidad).
+  const isTransparent = isHomePage && !isScrolled && !isMobileMenuOpen;
 
   // Obtenemos el bloque de textos fijos correspondiente al idioma activo ('es' o 'en')
   const t = translations[lang] ?? translations[DEFAULT_LANGUAGE];
 
-  // Enlaces principales del sitio público.
-  // Usamos rutas con hash (`/#biografia`, etc.) para que funcionen incluso cuando el
-  // visitante esté dentro de una galería (`/galeria/arte-equino`) y quiera volver a una sección.
   const navLinks = [
     { label: t.nav.home, to: '/' },
     { label: t.nav.biography, to: '/#biografia' },
@@ -33,35 +56,53 @@ export default function Navbar({ lang = DEFAULT_LANGUAGE, onChangeLang }) {
 
   return (
     /*
-     * sticky top-0 z-50: fija la barra en la parte superior al hacer scroll sin tapar
-     * el contenido inicial (a diferencia de fixed).
-     * bg-marfil/95 + backdrop-blur-sm: mantiene el fondo marfil de la paleta con una
-     * ligera transparencia elegante al pasar sobre fotografías.
-     * border-b border-oro-viejo/30: línea divisoria fina en oro viejo, acorde al estilo galería.
+     * fixed top-0 left-0 right-0 z-50: fija la barra encima del Hero sin empujar la pintura
+     * hacia abajo, permitiendo que el Hero ocupe el 100% real de la pantalla (`min-h-screen`).
+     * transition-all duration-300: suaviza el cambio de fondo, borde y colores al hacer scroll.
      */
-    <header className="sticky top-0 z-50 border-b border-oro-viejo/30 bg-marfil/95 backdrop-blur-sm">
+    <header
+      className={`fixed top-0 right-0 left-0 z-50 border-b transition-all duration-300 ${
+        isTransparent
+          ? 'border-transparent bg-transparent'
+          : 'border-oro-viejo/30 bg-marfil/95 backdrop-blur-sm'
+      }`}
+    >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        {/* Identidad del artista: enlace al inicio con tipografía editorial Cormorant Garamond */}
+        {/* Identidad del artista: cambia de `marfil` sobre el Hero a `carbon` en estado sólido */}
         <Link
           to="/"
           onClick={handleLinkClick}
           className="group flex flex-col leading-none focus:outline-none"
         >
-          <span className="font-serif text-2xl font-semibold tracking-wide text-carbon transition-colors group-hover:text-ocre sm:text-[1.65rem]">
+          <span
+            className={`font-serif text-2xl font-semibold tracking-wide transition-colors sm:text-[1.65rem] ${
+              isTransparent
+                ? 'text-marfil group-hover:text-oro-viejo'
+                : 'text-carbon group-hover:text-ocre'
+            }`}
+          >
             {t.brand.name}
           </span>
-          <span className="mt-1 font-sans text-[0.65rem] font-medium uppercase tracking-[0.25em] text-sepia">
+          <span
+            className={`mt-1 font-sans text-[0.65rem] font-medium uppercase tracking-[0.25em] transition-colors ${
+              isTransparent ? 'text-marfil/80' : 'text-sepia'
+            }`}
+          >
             {t.brand.tagline}
           </span>
         </Link>
 
-        {/* Navegación de escritorio: oculta en móvil (`hidden`) y visible desde pantallas medianas (`md:flex`) */}
+        {/* Navegación de escritorio: oculta en móvil (`hidden`) y visible desde `md:flex` */}
         <nav aria-label="Navegación principal" className="hidden items-center gap-8 md:flex">
           {navLinks.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="font-sans text-sm font-normal tracking-wide text-carbon/85 transition-colors hover:text-ocre"
+              className={`font-sans text-sm font-normal tracking-wide transition-colors ${
+                isTransparent
+                  ? 'text-marfil/90 hover:text-oro-viejo'
+                  : 'text-carbon/85 hover:text-ocre'
+              }`}
             >
               {item.label}
             </Link>
@@ -72,14 +113,17 @@ export default function Navbar({ lang = DEFAULT_LANGUAGE, onChangeLang }) {
         <div className="flex items-center gap-3">
           {/*
             Selector de idioma ES / EN.
-            ¿Por qué dos botones en vez de un <select>?
-            Porque en un portafolio minimalista con solo 2 idiomas, un interruptor visible
-            requiere un solo clic y se integra visualmente con la paleta tierra/oro.
+            En modo transparente agrega un ligero velo oscuro (`bg-carbon/25`) y borde suave
+            en `marfil` para que ambos botones sigan siendo legibles sobre cualquier foto.
           */}
           <div
             role="group"
             aria-label={t.nav.languageLabel}
-            className="inline-flex items-center rounded-full border border-oro-viejo/50 bg-marfil p-0.5"
+            className={`inline-flex items-center rounded-full border p-0.5 transition-colors duration-300 ${
+              isTransparent
+                ? 'border-marfil/40 bg-carbon/25 backdrop-blur-xs'
+                : 'border-oro-viejo/50 bg-marfil'
+            }`}
           >
             {['es', 'en'].map((code) => {
               const isActive = lang === code;
@@ -92,7 +136,9 @@ export default function Navbar({ lang = DEFAULT_LANGUAGE, onChangeLang }) {
                   className={`cursor-pointer rounded-full px-3 py-1 font-sans text-xs font-medium uppercase tracking-wider transition-colors ${
                     isActive
                       ? 'bg-ocre text-marfil shadow-xs'
-                      : 'text-sepia hover:text-carbon'
+                      : isTransparent
+                        ? 'text-marfil/85 hover:text-marfil'
+                        : 'text-sepia hover:text-carbon'
                   }`}
                 >
                   {code}
@@ -107,9 +153,12 @@ export default function Navbar({ lang = DEFAULT_LANGUAGE, onChangeLang }) {
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             aria-expanded={isMobileMenuOpen}
             aria-label={isMobileMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
-            className="inline-flex items-center justify-center rounded-md border border-oro-viejo/40 p-2 text-carbon transition-colors hover:border-ocre hover:text-ocre md:hidden"
+            className={`inline-flex items-center justify-center rounded-md border p-2 transition-colors md:hidden ${
+              isTransparent
+                ? 'border-marfil/45 text-marfil hover:border-oro-viejo hover:text-oro-viejo'
+                : 'border-oro-viejo/40 text-carbon hover:border-ocre hover:text-ocre'
+            }`}
           >
-            {/* Ícono SVG ligero (hamburguesa / cerrar) para no instalar librerías extra todavía */}
             <svg
               className="h-5 w-5"
               viewBox="0 0 24 24"
@@ -137,7 +186,7 @@ export default function Navbar({ lang = DEFAULT_LANGUAGE, onChangeLang }) {
         </div>
       </div>
 
-      {/* Panel desplegable móvil: solo se monta en el DOM cuando el usuario lo abre */}
+      {/* Panel desplegable móvil: siempre sobre fondo `marfil` para máxima legibilidad */}
       {isMobileMenuOpen && (
         <nav
           aria-label="Navegación móvil"
