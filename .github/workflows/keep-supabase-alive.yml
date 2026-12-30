@@ -1,0 +1,20 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # '0 12 */3 * *' significa: ejecutar a las 12:00 UTC (7:00 AM en Colombia) cada 3 días
+    - cron: '0 12 */3 * *'
+  # Permite que tú lo ejecutes manualmente con un botón en GitHub para probarlo
+  workflow_dispatch:
+
+jobs:
+  ping:
+    # GitHub levanta un servidor temporal gratuito con Ubuntu para ejecutar este comando
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hacer ping a la API de Supabase
+        # curl hace una petición GET pidiendo solo 1 fila de la tabla 'categories'.
+        # Las variables ${{ secrets... }} ocultan tus llaves reales para que nadie las vea en el código.
+        run: |
+          curl -f "${{ secrets.SUPABASE_URL }}/rest/v1/categories?select=id&limit=1" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}"
