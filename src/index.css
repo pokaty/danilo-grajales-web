@@ -1,0 +1,62 @@
+/*
+ * Importamos Tailwind CSS v4.
+ * A diferencia de v3 (@tailwind base/components/utilities), en v4 basta esta línea.
+ */
+@import "tailwindcss";
+
+/*
+ * Bloque @theme: aquí definimos los tokens oficiales del Sistema de Diseño
+ * ("Tierra con acentos de oro"). Al declararlos aquí, Tailwind genera
+ * automáticamente clases utilitarias como bg-marfil, text-carbon, border-oro-viejo,
+ * text-ocre, bg-azul-profundo, font-serif y font-sans.
+ *
+ * ¿Por qué usar tokens en lugar de códigos hexadecimales sueltos?
+ * Porque así todo el sitio mantiene coherencia visual y, si algún día se ajusta
+ * un tono, se cambia en un solo lugar y se actualiza en toda la aplicación.
+ */
+@theme {
+  /* Paleta oficial "Tierra con acentos de oro" */
+  --color-marfil: #F4EFE6;
+  --color-carbon: #1C1A18;
+  --color-ocre: #B07A3A;
+  --color-oro-viejo: #C8A45C;
+  --color-sepia: #6B4F3A;
+  --color-azul-profundo: #22347A;
+
+  /* Tipografías (cargadas desde Google Fonts en index.html) */
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/*
+ * Estilos base globales dentro de @layer base.
+ * ¿Por qué dentro de @layer base y no fuera?
+ * Porque en Tailwind v4 las reglas fuera de capas tienen más prioridad que las
+ * clases utilitarias (como text-sepia o font-sans). Ponerlas en @layer base
+ * permite que cualquier clase de Tailwind en un componente pueda sobreescribirlas.
+ */
+@layer base {
+  html {
+    /* Desplazamiento suave cuando el usuario hace clic en enlaces a secciones (#biografia, #contacto) */
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-marfil);
+    color: var(--color-carbon);
+    font-family: var(--font-sans);
+    /* Suavizado tipográfico para que Inter y Cormorant Garamond se vean nítidas en pantallas Retina */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Todos los encabezados usan la tipografía editorial con serifa por defecto */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-serif);
+  }
+}

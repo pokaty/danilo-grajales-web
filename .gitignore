@@ -1,2 +1,19 @@
 # Fotos originales pesadas: se quedan solo en tu PC
 assets-raw/
+
+# Dependencias de Node (se reinstalan con npm install, nunca se suben a Git)
+node_modules/
+
+# Variables de entorno y claves privadas (ej. credenciales de Supabase)
+.env
+.env.*
+!.env.example
+
+# Carpeta de compilación generada por Vite para producción
+dist/
+dist-ssr/
+
+# Logs y archivos temporales del sistema o editores
+*.log
+.DS_Store
+Thumbs.db

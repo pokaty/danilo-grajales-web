@@ -1,0 +1,38 @@
+<!doctype html>
+<!--
+  lang="es" define el idioma inicial del documento (español por defecto).
+  Cuando el usuario cambie a inglés con el selector ES / EN, React actualizará
+  este atributo dinámicamente para mantener accesibilidad y buen SEO.
+-->
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Portafolio oficial del artista Danilo Grajales: arte equino al óleo y carboncillo, arte religioso y retratos por encargo."
+    />
+    <title>Danilo Grajales — Arte Equino, Religioso y Retratos</title>
+
+    <!--
+      preconnect adelanta la conexión TCP/TLS con los servidores de Google Fonts
+      para que Cormorant Garamond e Inter carguen más rápido y reduzcan parpadeos.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!--
+      Tipografías oficiales definidas en el documento maestro:
+      - Cormorant Garamond (pesos 500, 600, 700) para títulos y eslogan (font-serif)
+      - Inter (pesos 300, 400, 500, 600) para textos largos y controles de UI (font-sans)
+    -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
