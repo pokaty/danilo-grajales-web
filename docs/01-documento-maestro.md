@@ -18,7 +18,7 @@ El sitio debe poder actualizarse desde un panel de administrador, sin conocimien
 
 ## Estructura de la página
 
-1. **Inicio (hero):** foto de fondo a pantalla completa, el eslogan “Que tu caballo nunca muera, que viva en una obra de arte” y selector ES / EN.
+1. **Inicio (hero):** foto de fondo a pantalla completa, el eslogan “Que su caballo nunca muera, que viva en una obra de arte” y selector ES / EN.
 2. **Biografía breve:** foto de Danilo, pocas líneas y acceso a encargos.
 3. **Categorías:** cuatro tarjetas que abren su galería: Arte equino (que incluye el carboncillo), Arte religioso, Retratos y Más obras, para las que se agreguen después.
 4. **Galería de obras:** imagen, título, técnica, medidas, año y estado. Sin precios; cada obra tiene el botón “Consultar”.

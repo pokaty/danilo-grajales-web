@@ -54,8 +54,10 @@ export default function Hero({ lang = DEFAULT_LANGUAGE }) {
           Tamaño más contenido (`text-3xl sm:text-4xl lg:text-5xl max-w-3xl leading-snug`)
           para que el eslogan sea elegante y sutil, dejando que la pintura de fondo sea la
           verdadera protagonista de la portada.
+
+          className="mt-5 max-w-3xl text-balance font-serif text-3xl font-semibold leading-snug tracking-wide text-marfil sm:text-4xl lg:text-5xl"
         */}
-        <h1 className="mt-5 max-w-3xl text-balance font-serif text-3xl font-semibold leading-snug tracking-wide text-marfil sm:text-4xl lg:text-5xl">
+        <h1 className="font-serif text-xl sm:text-2xl lg:text-3xl max-w-2xl leading-relaxed text-marfil">
           “{slogan}”
         </h1>
 

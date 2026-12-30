@@ -2,12 +2,13 @@
  * Diccionario de traducciones de la interfaz (ES / EN).
  *
  * ¿Por qué separamos estos textos de la base de datos?
- * Según las reglas del proyecto:
- * 1. Los textos FIJOS de la interfaz (menú, botones, etiquetas, filtros, estados)
- *    viven aquí en un diccionario local: no dependen de una consulta a Supabase y
- *    cargan al instante.
+ * 1. Los textos FIJOS de la interfaz (menú, botones, etiquetas, filtros, pasos de
+ *    encargo y estados) viven aquí en un diccionario local y cargan al instante.
  * 2. Los textos EDITABLES por Danilo (eslogan, biografía, nombres de categorías,
- *    títulos y técnicas de obras) vendrán de la base de datos con sufijos `_es` y `_en`.
+ *    títulos y técnicas de obras) vendrán de Supabase con sufijos `_es` y `_en`.
+ *
+ * Nota editorial: en español unificamos el trato formal de "usted" en todo el sitio
+ * para reflejar la sobriedad y el respeto propios de un taller de arte.
  */
 
 export const DEFAULT_LANGUAGE = 'es';
@@ -42,19 +43,26 @@ export const translations = {
     categories: {
       eyebrow: 'Colecciones',
       title: 'Galería de obras',
-      subtitle: 'Explora las colecciones principales de pintura al óleo, carboncillo y retratos.',
+      subtitle: 'Explore las colecciones principales de pintura al óleo, carboncillo y retratos.',
       viewGallery: 'Ver galería',
       worksCount: (count) => (count === 1 ? '1 obra' : `${count} obras`),
     },
     gallery: {
       backToHome: 'Volver al inicio',
       emptyState: 'Aún no hay obras publicadas en esta categoría.',
+      emptyFilterState: 'No hay obras que coincidan con este filtro.',
+      resetFilter: 'Ver todas las obras',
+      filterLabel: 'Filtrar obras de arte equino',
       inquireButton: 'Consultar',
-      placeholderBadge: 'Vista previa de ruta · Fase 2',
-      placeholderNotice:
-        'Esta es la plantilla base de la galería. En la siguiente fase agregaremos aquí la cuadrícula de obras 4:3, los filtros de Arte equino y el botón Consultar por WhatsApp.',
+      inquireWhatsAppButton: 'Consultar por WhatsApp',
+      inspectArtworkLabel: (title) => `Ampliar obra: ${title}`,
+      closeModalLabel: 'Cerrar visor de obra',
+      techniqueLabel: 'Técnica',
+      dimensionsLabel: 'Medidas',
+      yearLabel: 'Año',
+      statusLabel: 'Estado',
       notFoundTitle: 'Galería no encontrada',
-      notFoundDescription: 'La categoría que buscas no existe o fue movida.',
+      notFoundDescription: 'La categoría que busca no existe o fue movida.',
       filters: {
         all: 'Todas',
         oil: 'Óleo',
@@ -67,33 +75,43 @@ export const translations = {
         por_encargo: 'Por encargo',
         vendida: 'Vendida',
       },
-      // Plantilla del mensaje prellenado que se envía al WhatsApp de Danilo
+      // Mensaje prellenado en trato formal ("usted") con el título exacto de la obra
       whatsappMessage: (artworkTitle) =>
-        `Hola Danilo, me gustaría consultar por la obra "${artworkTitle}" que vi en tu portafolio.`,
+        `Hola Danilo, quisiera consultar por la obra "${artworkTitle}" que vi en su galería.`,
     },
     commissions: {
-      eyebrow: 'Obras a medida',
-      title: 'Encargos',
-      description:
-        'Cada retrato y cada caballo guarda una historia irrepetible. Escríbenos por WhatsApp para conversar sobre formato, técnica y tiempos de entrega.',
+      eyebrow: 'Encargos',
+      title: 'Encargue una obra a su medida',
+      steps: [
+        'Envíe por WhatsApp una foto de referencia y cuéntenos qué obra busca.',
+        'Danilo le responde con medidas, plazo y el precio, que se acuerda en el chat.',
+        'Con el acuerdo confirmado, inicia la obra y le mantiene al tanto del avance.',
+      ],
       ctaButton: 'Escribir por WhatsApp',
+      selectorLabel: 'Seleccione el tipo de obra',
+      previewHeader: 'Vista previa del mensaje',
+      previewContactName: 'Danilo Grajales',
+      previewEditableNote: 'Puede editar el mensaje antes de enviarlo',
+      categories: [
+        { id: 'arte-equino', label: 'Arte equino' },
+        { id: 'arte-religioso', label: 'Arte religioso' },
+        { id: 'retratos', label: 'Retratos' },
+        { id: 'otra-obra', label: 'Otra obra' },
+      ],
+      // Mensaje interactivo que cambia en vivo según la categoría seleccionada
+      buildCategoryMessage: (categoryLabel) =>
+        `Hola Danilo, quisiera consultar un encargo. Me interesa ${categoryLabel} y le envío una foto de referencia.`,
+      // Mensaje general para botones rápidos de encargo (Hero, Biografía y Footer)
       whatsappMessage:
-        'Hola Danilo, me gustaría consultar por un encargo personalizado.',
+        'Hola Danilo, quisiera consultar por un encargo personalizado.',
     },
     contact: {
-      eyebrow: 'Conversemos',
+      eyebrow: 'Contacto',
       title: 'Contacto y redes',
       whatsappLabel: 'WhatsApp',
       emailLabel: 'Correo electrónico',
       instagramLabel: 'Instagram',
-    },
-    phasePreview: {
-      badge: 'Fase 1 · Base del sitio público',
-      heading: 'Base visual, tipografía y selector de idioma listos',
-      description:
-        'Esta vista temporal te permite verificar la barra de navegación, el cambio de idioma ES / EN, las fuentes Cormorant Garamond e Inter y la paleta "Tierra con acentos de oro" antes de construir el Hero y las galerías.',
-      activeLanguageLabel: 'Idioma activo',
-      paletteLabel: 'Tokens de la paleta',
+      rights: 'Todos los derechos reservados.',
     },
   },
 
@@ -133,10 +151,17 @@ export const translations = {
     gallery: {
       backToHome: 'Back to home',
       emptyState: 'There are no published artworks in this category yet.',
+      emptyFilterState: 'No artworks match this filter.',
+      resetFilter: 'Show all works',
+      filterLabel: 'Filter equine artworks',
       inquireButton: 'Inquire',
-      placeholderBadge: 'Route preview · Phase 2',
-      placeholderNotice:
-        'This is the base gallery template. In the next phase we will add the 4:3 artwork grid, Equine Art filters, and the WhatsApp Inquire button here.',
+      inquireWhatsAppButton: 'Inquire on WhatsApp',
+      inspectArtworkLabel: (title) => `View larger artwork: ${title}`,
+      closeModalLabel: 'Close artwork viewer',
+      techniqueLabel: 'Technique',
+      dimensionsLabel: 'Dimensions',
+      yearLabel: 'Year',
+      statusLabel: 'Status',
       notFoundTitle: 'Gallery not found',
       notFoundDescription: 'The category you are looking for does not exist or was moved.',
       filters: {
@@ -152,31 +177,39 @@ export const translations = {
         vendida: 'Sold',
       },
       whatsappMessage: (artworkTitle) =>
-        `Hello Danilo, I would like to inquire about the artwork "${artworkTitle}" from your portfolio.`,
+        `Hello Danilo, I would like to inquire about the artwork "${artworkTitle}" from your gallery.`,
     },
     commissions: {
-      eyebrow: 'Bespoke pieces',
-      title: 'Commissions',
-      description:
-        'Every portrait and every horse holds a unique story. Message us on WhatsApp to discuss format, technique, and delivery times.',
+      eyebrow: 'Commissions',
+      title: 'Commission a custom artwork',
+      steps: [
+        'Send a reference photo on WhatsApp and tell us what artwork you have in mind.',
+        'Danilo replies with dimensions, timeline, and pricing agreed directly in chat.',
+        'Once confirmed, he begins the piece and keeps you updated on its progress.',
+      ],
       ctaButton: 'Message on WhatsApp',
+      selectorLabel: 'Select the type of artwork',
+      previewHeader: 'Message preview',
+      previewContactName: 'Danilo Grajales',
+      previewEditableNote: 'You can edit the message before sending',
+      categories: [
+        { id: 'arte-equino', label: 'Equine art' },
+        { id: 'arte-religioso', label: 'Religious art' },
+        { id: 'retratos', label: 'Portraits' },
+        { id: 'otra-obra', label: 'Another artwork' },
+      ],
+      buildCategoryMessage: (categoryLabel) =>
+        `Hello Danilo, I would like to inquire about a commission. I am interested in ${categoryLabel} and I am sending a reference photo.`,
       whatsappMessage:
         'Hello Danilo, I would like to inquire about a custom commission.',
     },
     contact: {
-      eyebrow: 'Get in touch',
+      eyebrow: 'Contact',
       title: 'Contact & Social',
       whatsappLabel: 'WhatsApp',
       emailLabel: 'Email',
       instagramLabel: 'Instagram',
-    },
-    phasePreview: {
-      badge: 'Phase 1 · Public site foundation',
-      heading: 'Visual foundation, typography, and language toggle ready',
-      description:
-        'This temporary view lets you verify the navigation bar, ES / EN language switching, Cormorant Garamond & Inter fonts, and the "Earth with Gold Accents" palette before building the Hero and galleries.',
-      activeLanguageLabel: 'Active language',
-      paletteLabel: 'Palette tokens',
+      rights: 'All rights reserved.',
     },
   },
 };
@@ -189,8 +222,6 @@ export const translations = {
  * pueden quedar vacías si Danilo aún no tradujo una obra nueva. Esta función intenta
  * devolver el campo en el idioma activo y, si está vacío, cae automáticamente a `_es`
  * para que nunca se muestre un texto en blanco en la pantalla.
- *
- * Ejemplo: getLocalizedField(artwork, 'title', 'en') -> artwork.title_en || artwork.title_es
  */
 export function getLocalizedField(record, baseField, lang = DEFAULT_LANGUAGE) {
   if (!record) return '';

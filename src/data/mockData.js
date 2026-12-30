@@ -14,7 +14,7 @@ export const mockSiteSettings = {
   id: 1,
   // Las rutas que empiezan con `/demo/...` leen directamente desde `public/demo/`
   hero_image_url: '/demo/hero.jpg',
-  slogan_es: 'Que tu caballo nunca muera, que viva en una obra de arte',
+  slogan_es: 'Que su caballo nunca muera, que viva en una obra de arte',
   slogan_en: 'May your horse never die, may it live on in a work of art',
   bio_es:
     'Danilo Grajales es un artista colombiano dedicado a inmortalizar la nobleza del caballo, la devoción del arte sacro y la expresión íntima del retrato. Trabaja principalmente al óleo sobre lienzo y al carboncillo, creando piezas únicas bajo encargo.',
@@ -24,7 +24,7 @@ export const mockSiteSettings = {
   bio_image_url: '/demo/biografia.jpg',
   // Formato sin espacios ni símbolo `+` para armar enlaces `https://wa.me/573113070624?text=...`
   whatsapp_number: '573113070624',
-  contact_email: 'contacto@danilograjales.com',
+  contact_email: 'danilograjales4@gmail.com',
   instagram_url: 'https://www.instagram.com/danilograjales',
   updated_at: '2026-12-30T00:00:00Z',
 };

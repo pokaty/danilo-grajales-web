@@ -1,90 +1,219 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import ArtworkCard from '../components/ArtworkCard';
+import ArtworkModal from '../components/ArtworkModal';
+import Footer from '../components/Footer';
+import Reveal from '../components/Reveal';
 import { DEFAULT_LANGUAGE, getLocalizedField, translations } from '../i18n/translations';
 import { mockArtworks, mockCategories } from '../data/mockData';
 
 /**
- * Vista placeholder para la ruta dinámica `/galeria/:slug`.
+ * Normaliza texto quitando tildes y convirtiendo a minúsculas.
  *
- * ¿Por qué creamos esta página sencilla desde la Fase 2?
- * Para comprobar desde ya que las 4 tarjetas de Categorías navegan correctamente con
- * React Router (`useParams()`), leen el `slug` de la URL y respetan el idioma ES/EN.
- * En la siguiente fase reemplazaremos el aviso temporal por la galería completa de obras.
+ * ¿Por qué lo hacemos?
+ * Cuando Danilo cargue obras desde el panel de administrador, podría escribir "Óleo",
+ * "Oleo sobre lienzo" o "CARBONCILLO". Normalizar antes de comparar garantiza que los
+ * filtros de Arte equino siempre coincidan aunque falte una tilde.
+ */
+function normalizeText(value = '') {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+/**
+ * Página de galería dinámica (`/galeria/:slug`).
+ *
+ * - Filtra únicamente obras con `is_visible === true` (regla de visibilidad).
+ * - Ordena de más recientes a más antiguas (por `year` y luego `created_at`).
+ * - Activa los filtros Todas, Óleo, Carboncillo y Disponibles solo en `arte-equino`.
+ * - Integra `ArtworkModal` para inspeccionar cualquier obra en grande al hacer clic en su foto.
  */
 export default function GalleryPage({ lang = DEFAULT_LANGUAGE }) {
-  // `useParams` lee el parámetro `:slug` definido en la ruta `/galeria/:slug` de App.jsx
   const { slug } = useParams();
   const t = translations[lang] ?? translations[DEFAULT_LANGUAGE];
 
-  // Buscamos la categoría que corresponde al `slug` de la URL actual
+  // Filtro activo en Arte equino y obra seleccionada para el visor ampliado (lightbox)
+  const [activeFilter, setActiveFilter] = useState('all');
+  const [selectedArtwork, setSelectedArtwork] = useState(null);
+
+  // Reinicia el filtro y cierra el visor si el visitante cambia a otra categoría
+  useEffect(() => {
+    setActiveFilter('all');
+    setSelectedArtwork(null);
+  }, [slug]);
+
   const category = mockCategories.find((item) => item.slug === slug);
 
-  // Si alguien escribe una URL que no existe (ej. `/galeria/cualquier-cosa`),
-  // mostramos una pantalla amigable en lugar de un error en blanco.
+  // Manejo sobrio si se ingresa una ruta de categoría inexistente
   if (!category) {
     return (
-      /* pt-32 compensa la altura del Navbar fijo (`fixed top-0`) para que nunca tape el título */
-      <main className="mx-auto max-w-4xl px-6 pt-32 pb-24 text-center">
-        <h1 className="font-serif text-4xl font-semibold text-carbon">
-          {t.gallery.notFoundTitle}
-        </h1>
-        <p className="mt-4 font-sans text-base text-sepia">
-          {t.gallery.notFoundDescription}
-        </p>
-        <Link
-          to="/"
-          className="mt-8 inline-flex items-center gap-2 rounded-sm bg-ocre px-6 py-3 font-sans text-xs font-medium uppercase tracking-[0.2em] text-marfil transition-colors hover:bg-ocre/90"
-        >
-          ← {t.gallery.backToHome}
-        </Link>
-      </main>
+      <div className="flex min-h-screen flex-col">
+        <main className="mx-auto max-w-4xl flex-1 px-6 pt-32 pb-20 text-center">
+          <h1 className="font-serif text-4xl font-semibold text-carbon">
+            {t.gallery.notFoundTitle}
+          </h1>
+          <p className="mt-4 font-sans text-base text-sepia">
+            {t.gallery.notFoundDescription}
+          </p>
+          <Link
+            to="/#categorias"
+            className="mt-8 inline-flex items-center gap-2 rounded-sm bg-ocre px-6 py-3 font-sans text-xs font-medium uppercase tracking-[0.2em] text-marfil transition-colors hover:bg-ocre/90"
+          >
+            ← {t.gallery.backToHome}
+          </Link>
+        </main>
+        <Footer lang={lang} />
+      </div>
     );
   }
 
   const categoryName = getLocalizedField(category, 'name', lang);
-  const visibleArtworks = mockArtworks.filter(
-    (art) => art.category_id === category.id && art.is_visible
-  );
+  const isEquineArt = category.slug === 'arte-equino';
   const isSacredArt = category.slug === 'arte-religioso';
 
-  return (
-    /* pt-28 sm:pt-32 compensa el Navbar fijo superior en rutas distintas a `/` */
-    <main className="mx-auto max-w-5xl px-6 pt-28 pb-16 sm:pt-32 sm:pb-24">
-      {/* Navegación de regreso al inicio */}
-      <Link
-        to="/#categorias"
-        className="inline-flex items-center gap-2 font-sans text-xs font-medium uppercase tracking-[0.2em] text-sepia transition-colors hover:text-ocre"
-      >
-        <span aria-hidden="true">←</span>
-        <span>{t.gallery.backToHome}</span>
-      </Link>
+  // Filtramos obras visibles de la categoría y ordenamos de más reciente a más antigua
+  const categoryArtworks = mockArtworks
+    .filter((art) => art.category_id === category.id && art.is_visible)
+    .sort((a, b) => {
+      const yearDiff = (b.year ?? 0) - (a.year ?? 0);
+      if (yearDiff !== 0) return yearDiff;
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
 
-      {/* Encabezado de la categoría seleccionada */}
-      <div className="mt-8 border-b border-oro-viejo/30 pb-8">
-        <span
-          className={`inline-block rounded-sm px-3 py-1 font-sans text-[0.65rem] font-medium uppercase tracking-[0.2em] ${
-            isSacredArt
-              ? 'bg-azul-profundo text-marfil'
-              : 'border border-oro-viejo/50 text-sepia'
+  // Aplicamos los filtros de Arte equino cuando corresponda
+  const displayedArtworks = categoryArtworks.filter((art) => {
+    if (!isEquineArt || activeFilter === 'all') return true;
+
+    const techniqueEs = normalizeText(art.technique_es);
+    const techniqueEn = normalizeText(art.technique_en);
+
+    if (activeFilter === 'oil') {
+      return techniqueEs.includes('oleo') || techniqueEn.includes('oil');
+    }
+    if (activeFilter === 'charcoal') {
+      return techniqueEs.includes('carboncillo') || techniqueEn.includes('charcoal');
+    }
+    if (activeFilter === 'available') {
+      return art.status === 'disponible';
+    }
+    return true;
+  });
+
+  const equineFilters = [
+    { id: 'all', label: t.gallery.filters.all },
+    { id: 'oil', label: t.gallery.filters.oil },
+    { id: 'charcoal', label: t.gallery.filters.charcoal },
+    { id: 'available', label: t.gallery.filters.available },
+  ];
+
+  return (
+    /*
+     * `flex min-h-screen flex-col`: mantiene el Footer siempre al final de la pantalla
+     * sin crear espacios raros incluso en categorías con 1 o 2 obras.
+     */
+    <div className="flex min-h-screen flex-col bg-marfil">
+      {/* pt-28 pb-14 md:pt-32 md:pb-16: espaciado equilibrado debajo del Navbar fijo */}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 pt-28 pb-14 md:pt-32 md:pb-16">
+        <Link
+          to="/#categorias"
+          className="inline-flex items-center gap-2 font-sans text-xs font-medium uppercase tracking-[0.2em] text-sepia transition-colors hover:text-ocre"
+        >
+          <span aria-hidden="true">←</span>
+          <span>{t.gallery.backToHome}</span>
+        </Link>
+
+        {/* Encabezado editorial limpio de la colección */}
+        <div
+          className={`mt-5 border-b pb-6 ${
+            isSacredArt ? 'border-azul-profundo/30' : 'border-oro-viejo/30'
           }`}
         >
-          {t.gallery.placeholderBadge}
-        </span>
+          <p className="font-sans text-xs font-medium uppercase tracking-[0.25em] text-sepia">
+            {t.categories.title}
+          </p>
 
-        <h1 className="mt-4 font-serif text-4xl font-semibold text-carbon sm:text-5xl">
-          {categoryName}
-        </h1>
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <h1 className="font-serif text-4xl font-semibold text-carbon sm:text-5xl">
+              {categoryName}
+            </h1>
+            <p className="font-sans text-xs uppercase tracking-[0.18em] text-sepia">
+              {t.categories.worksCount(displayedArtworks.length)}
+            </p>
+          </div>
 
-        <p className="mt-2 font-sans text-sm text-sepia">
-          {t.categories.worksCount(visibleArtworks.length)} · <code className="text-xs">/galeria/{category.slug}</code>
-        </p>
-      </div>
+          {/* Filtros exclusivos de Arte equino (Todas, Óleo, Carboncillo, Disponibles) */}
+          {isEquineArt && (
+            <div
+              role="group"
+              aria-label={t.gallery.filterLabel}
+              className="mt-5 flex flex-wrap gap-2.5"
+            >
+              {equineFilters.map((filter) => {
+                const isActive = activeFilter === filter.id;
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    onClick={() => setActiveFilter(filter.id)}
+                    aria-pressed={isActive}
+                    className={`cursor-pointer rounded-sm border px-4 py-2 font-sans text-xs font-medium uppercase tracking-[0.18em] transition-colors ${
+                      isActive
+                        ? 'border-ocre bg-ocre text-marfil'
+                        : 'border-oro-viejo/50 bg-marfil text-sepia hover:border-ocre hover:text-carbon'
+                    }`}
+                  >
+                    {filter.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
-      {/* Aviso temporal de Fase 2 */}
-      <div className="mt-10 rounded-sm border border-oro-viejo/40 bg-marfil p-8">
-        <p className="font-sans text-base leading-relaxed text-carbon/90">
-          {t.gallery.placeholderNotice}
-        </p>
-      </div>
-    </main>
+        {/* Cuadrícula de obras: 1 columna en celular, 2 en tablet y 3 en escritorio */}
+        {displayedArtworks.length > 0 ? (
+          <div className="mt-8 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+            {displayedArtworks.map((artwork, index) => (
+              <Reveal key={artwork.id} delay={index * 80} className="h-full">
+                <ArtworkCard
+                  artwork={artwork}
+                  lang={lang}
+                  isSacredArt={isSacredArt}
+                  onSelect={setSelectedArtwork}
+                />
+              </Reveal>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-10 rounded-sm border border-oro-viejo/35 bg-marfil px-6 py-12 text-center">
+            <p className="font-sans text-base text-sepia">
+              {categoryArtworks.length === 0
+                ? t.gallery.emptyState
+                : t.gallery.emptyFilterState}
+            </p>
+            {categoryArtworks.length > 0 && activeFilter !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setActiveFilter('all')}
+                className="mt-5 cursor-pointer rounded-sm border border-ocre px-5 py-2.5 font-sans text-xs font-medium uppercase tracking-[0.18em] text-ocre transition-colors hover:bg-ocre hover:text-marfil"
+              >
+                {t.gallery.resetFilter}
+              </button>
+            )}
+          </div>
+        )}
+      </main>
+
+      {/* Visor ampliado (lightbox): solo se renderiza cuando hay una obra seleccionada */}
+      <ArtworkModal
+        artwork={selectedArtwork}
+        lang={lang}
+        onClose={() => setSelectedArtwork(null)}
+      />
+
+      <Footer lang={lang} />
+    </div>
   );
 }
