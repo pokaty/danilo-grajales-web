@@ -4,10 +4,10 @@ import { buildWhatsAppUrl, mockSiteSettings } from '../data/mockData';
 /**
  * Sección Hero (portada principal a pantalla completa).
  *
- * ¿Por qué ahora usa `min-h-screen` en vez de restar la altura del Navbar?
- * Porque el Navbar pasó a ser `fixed top-0` transparente en la parte superior del inicio:
- * así la pintura cubre el 100% real de la pantalla desde el borde superior y el menú se
- * integra sobre la obra sin una franja que corte la composición.
+ * Composición editorial:
+ * - La pintura ocupa el 100% de la pantalla (`min-h-screen`) detrás del Navbar transparente.
+ * - El bloque de texto y botones descansa en la esquina inferior derecha (`items-end justify-end`),
+ *   liberando el centro y el costado izquierdo para que el sujeto de la obra respire sin obstrucciones.
  */
 export default function Hero({ lang = DEFAULT_LANGUAGE }) {
   const t = translations[lang] ?? translations[DEFAULT_LANGUAGE];
@@ -17,7 +17,7 @@ export default function Hero({ lang = DEFAULT_LANGUAGE }) {
   return (
     <section
       id="inicio"
-      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-carbon"
+      className="relative flex min-h-screen overflow-hidden bg-carbon"
     >
       {/* Imagen de portada con prioridad alta de carga y recorte proporcional */}
       <img
@@ -28,44 +28,51 @@ export default function Hero({ lang = DEFAULT_LANGUAGE }) {
       />
 
       {/*
-        Overlay degradado en `carbon` (#1C1A18):
-        la zona superior (`from-carbon/70`) asegura que el Navbar transparente en color
-        `marfil` siempre se lea con claridad, mientras el centro suaviza el velo para dejar
-        respirar la pintura de fondo.
+        Overlay vertical base en `carbon` (#1C1A18):
+        mantiene contraste arriba para el Navbar transparente y aclara el centro de la obra,
+        oscureciendo suavemente la franja inferior.
       */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-b from-carbon/70 via-carbon/45 to-carbon/75"
+        className="absolute inset-0 bg-gradient-to-b from-carbon/65 via-carbon/25 to-carbon/80"
       />
 
       {/*
-        Contenido editorial centrado.
-        `pt-28 pb-24`: deja espacio superior extra para que, en pantallas bajas o móviles,
-        el contenido nunca se superponga con el Navbar fijo.
+        Refuerzo diagonal desde la esquina inferior derecha (`bg-gradient-to-tl`):
+        asegura alta legibilidad del eslogan y los botones en su nueva posición
+        sin oscurecer el resto de la pintura.
       */}
-      <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-6 pt-28 pb-24 text-center">
-        <span className="mb-6 block h-px w-14 bg-oro-viejo" aria-hidden="true" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-tl from-carbon/70 via-carbon/25 to-transparent"
+      />
+
+      {/*
+        Contenedor interno alineado al ancho amplio (`max-w-7xl mx-auto px-6 sm:px-10 lg:px-12`).
+        `flex flex-col items-end justify-end text-right`: empuja todo el bloque hacia la
+        esquina inferior derecha con aire inferior cómodo (`pb-16 lg:pb-20`) y `pt-28` para
+        no chocar nunca con el Navbar fijo en pantallas bajas.
+      */}
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-7xl flex-col items-end justify-end px-6 pt-28 pb-16 text-right sm:px-10 lg:px-12 lg:pb-20">
+        <span className="mb-5 block h-px w-14 bg-oro-viejo" aria-hidden="true" />
 
         <p className="font-sans text-xs font-medium uppercase tracking-[0.3em] text-oro-viejo sm:text-sm">
           {t.brand.name} · {t.brand.tagline}
         </p>
 
         {/*
-          Tamaño más contenido (`text-3xl sm:text-4xl lg:text-5xl max-w-3xl leading-snug`)
-          para que el eslogan sea elegante y sutil, dejando que la pintura de fondo sea la
-          verdadera protagonista de la portada.
-
-          className="mt-5 max-w-3xl text-balance font-serif text-3xl font-semibold leading-snug tracking-wide text-marfil sm:text-4xl lg:text-5xl"
+          Eslogan alineado a la derecha con ancho controlado (`max-w-2xl`) y escala sobria
+          (`text-2xl sm:text-3xl lg:text-4xl`) para acompañar la obra sin competir con ella.
         */}
-        <h1 className="font-serif text-xl sm:text-2xl lg:text-3xl max-w-2xl leading-relaxed text-marfil">
-          “{slogan}”
+        <h1 className="mt-4 max-w-2xl text-right text-balance font-serif text-2xl font-semibold leading-snug tracking-normal text-marfil sm:text-3xl lg:text-4xl">
+          {slogan}
         </h1>
 
-        {/* Botones de acción principales */}
-        <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row">
+        {/* Botones de acción alineados a la derecha (`justify-end`), con wrap ordenado en móvil */}
+        <div className="mt-8 flex w-full flex-wrap items-center justify-end gap-4">
           <a
             href="#categorias"
-            className="inline-flex min-w-48 items-center justify-center rounded-sm bg-ocre px-7 py-3.5 font-sans text-xs font-medium uppercase tracking-[0.2em] text-marfil transition-colors hover:bg-ocre/90"
+            className="inline-flex min-w-44 items-center justify-center rounded-sm bg-ocre px-7 py-3.5 font-sans text-xs font-medium uppercase tracking-[0.2em] text-marfil transition-colors hover:bg-ocre/90"
           >
             {t.hero.exploreCta}
           </a>
@@ -74,20 +81,23 @@ export default function Hero({ lang = DEFAULT_LANGUAGE }) {
             href={commissionHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-w-48 items-center justify-center rounded-sm border border-oro-viejo/80 bg-carbon/30 px-7 py-3.5 font-sans text-xs font-medium uppercase tracking-[0.2em] text-marfil backdrop-blur-[2px] transition-colors hover:border-marfil hover:bg-marfil/10"
+            className="inline-flex min-w-44 items-center justify-center rounded-sm border border-oro-viejo/80 bg-carbon/35 px-7 py-3.5 font-sans text-xs font-medium uppercase tracking-[0.2em] text-marfil backdrop-blur-[2px] transition-colors hover:border-marfil hover:bg-marfil/10"
           >
             {t.hero.commissionCta}
           </a>
         </div>
       </div>
 
-      {/* Indicador discreto de scroll hacia la biografía */}
+      {/*
+        Indicador discreto de scroll visible en escritorio (`hidden md:flex`):
+        se oculta en móvil para no superponerse con los botones situados abajo a la derecha.
+      */}
       <a
         href="#biografia"
-        className="absolute bottom-7 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 font-sans text-[0.65rem] font-medium uppercase tracking-[0.25em] text-marfil/80 transition-colors hover:text-oro-viejo"
+        className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 font-sans text-[0.65rem] font-medium uppercase tracking-[0.25em] text-marfil/75 transition-colors hover:text-oro-viejo md:flex"
       >
         <span>{t.hero.scrollHint}</span>
-        <span className="block h-6 w-px bg-oro-viejo/80" aria-hidden="true" />
+        <span className="block h-5 w-px bg-oro-viejo/80" aria-hidden="true" />
       </a>
     </section>
   );
