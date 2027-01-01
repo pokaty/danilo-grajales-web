@@ -9,16 +9,20 @@ import { mockArtworks, mockCategories } from '../data/mockData';
  * Ordena las categorías según `sort_order`, cuenta únicamente obras visibles (`is_visible`)
  * y revela cada tarjeta de forma escalonada con `<Reveal>` al entrar en pantalla.
  */
-export default function CategoriesSection({ lang = DEFAULT_LANGUAGE }) {
+export default function CategoriesSection({
+  lang = DEFAULT_LANGUAGE,
+  categories = mockCategories,
+  artworks = mockArtworks,
+}) {
   const t = translations[lang] ?? translations[DEFAULT_LANGUAGE];
 
   // Copiamos el arreglo antes de ordenar para no mutar los datos originales
-  const orderedCategories = [...mockCategories].sort((a, b) => a.sort_order - b.sort_order);
+  const orderedCategories = [...categories].sort((a, b) => a.sort_order - b.sort_order);
 
   // Aunque en la UI mostramos "X obras" (lenguaje natural de galería), seguimos filtrando
   // por `is_visible` para respetar la regla de no exponer obras ocultas por el administrador.
   const getVisibleCount = (categoryId) =>
-    mockArtworks.filter((art) => art.category_id === categoryId && art.is_visible).length;
+    artworks.filter((art) => art.category_id === categoryId && art.is_visible).length;
 
   return (
     /*

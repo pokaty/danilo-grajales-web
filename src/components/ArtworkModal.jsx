@@ -11,7 +11,12 @@ import { buildWhatsAppUrl } from '../data/mockData';
  * Un modal nativo con tecla ESC, clic fuera y bloqueo de scroll del fondo mantiene
  * la experiencia ligera, rápida y fiel a la paleta "Tierra con acentos de oro".
  */
-export default function ArtworkModal({ artwork, lang = DEFAULT_LANGUAGE, onClose }) {
+export default function ArtworkModal({
+  artwork,
+  lang = DEFAULT_LANGUAGE,
+  whatsappNumber,
+  onClose,
+}) {
   const t = translations[lang] ?? translations[DEFAULT_LANGUAGE];
 
   // Escucha la tecla Escape y bloquea el scroll del fondo mientras el visor está abierto
@@ -40,7 +45,7 @@ export default function ArtworkModal({ artwork, lang = DEFAULT_LANGUAGE, onClose
   const title = getLocalizedField(artwork, 'title', lang);
   const technique = getLocalizedField(artwork, 'technique', lang);
   const statusLabel = t.gallery.status[artwork.status] ?? artwork.status;
-  const inquiryHref = buildWhatsAppUrl(t.gallery.whatsappMessage(title));
+  const inquiryHref = buildWhatsAppUrl(t.gallery.whatsappMessage(title), whatsappNumber);
 
   return (
     /*

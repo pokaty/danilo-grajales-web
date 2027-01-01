@@ -4,27 +4,29 @@ import CategoriesSection from '../components/CategoriesSection';
 import CommissionsSection from '../components/CommissionsSection';
 import Footer from '../components/Footer';
 import { DEFAULT_LANGUAGE } from '../i18n/translations';
+import { mockArtworks, mockCategories, mockSiteSettings } from '../data/mockData';
 
 /**
  * Página principal (`/`) del portafolio público completo.
  *
- * Orden de secciones definido en `docs/01-documento-maestro.md`:
- * 1. Hero a pantalla completa
- * 2. Biografía breve (`#biografia`)
- * 3. Galería de obras / Categorías (`#categorias`)
- * 4. Encargos (`#encargos`)
- * 5. Contacto y redes (`#contacto` en el Footer)
+ * Recibe `siteSettings`, `categories` y `artworks` cargados desde `portfolioService.js`
+ * (Supabase real si está configurado o `mockData.js` como respaldo).
  */
-export default function HomePage({ lang = DEFAULT_LANGUAGE }) {
+export default function HomePage({
+  lang = DEFAULT_LANGUAGE,
+  siteSettings = mockSiteSettings,
+  categories = mockCategories,
+  artworks = mockArtworks,
+}) {
   return (
     <>
       <main>
-        <Hero lang={lang} />
-        <Biography lang={lang} />
-        <CategoriesSection lang={lang} />
-        <CommissionsSection lang={lang} />
+        <Hero lang={lang} siteSettings={siteSettings} />
+        <Biography lang={lang} siteSettings={siteSettings} />
+        <CategoriesSection lang={lang} categories={categories} artworks={artworks} />
+        <CommissionsSection lang={lang} siteSettings={siteSettings} />
       </main>
-      <Footer lang={lang} />
+      <Footer lang={lang} siteSettings={siteSettings} />
     </>
   );
 }

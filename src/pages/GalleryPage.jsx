@@ -5,7 +5,7 @@ import ArtworkModal from '../components/ArtworkModal';
 import Footer from '../components/Footer';
 import Reveal from '../components/Reveal';
 import { DEFAULT_LANGUAGE, getLocalizedField, translations } from '../i18n/translations';
-import { mockArtworks, mockCategories } from '../data/mockData';
+import { mockArtworks, mockCategories, mockSiteSettings } from '../data/mockData';
 
 /**
  * Normaliza texto quitando tildes y convirtiendo a minúsculas.
@@ -30,7 +30,13 @@ function normalizeText(value = '') {
  * - Activa los filtros Todas, Óleo, Carboncillo y Disponibles solo en `arte-equino`.
  * - Integra `ArtworkModal` para inspeccionar cualquier obra en grande al hacer clic en su foto.
  */
-export default function GalleryPage({ lang = DEFAULT_LANGUAGE }) {
+export default function GalleryPage({
+  lang = DEFAULT_LANGUAGE,
+  siteSettings = mockSiteSettings,
+  categories = mockCategories,
+  artworks = mockArtworks,
+  isLoadingData = false,
+}) {
   const { slug } = useParams();
   const t = translations[lang] ?? translations[DEFAULT_LANGUAGE];
 
@@ -44,7 +50,21 @@ export default function GalleryPage({ lang = DEFAULT_LANGUAGE }) {
     setSelectedArtwork(null);
   }, [slug]);
 
-  const category = mockCategories.find((item) => item.slug === slug);
+  const category = categories.find((item) => item.slug === slug);
+
+  // Mientras Supabase termina la carga inicial, evitamos mostrar un falso "No encontrada"
+  if (!category && isLoadingData) {
+    return (
+      <div className="flex min-h-screen flex-col bg-marfil">
+        <main className="mx-auto max-w-4xl flex-1 px-6 pt-36 pb-20 text-center">
+          <p className="font-sans text-xs uppercase tracking-[0.25em] text-sepia">
+            {lang === 'en' ? 'Loading gallery...' : 'Cargando galería...'}
+          </p>
+        </main>
+        <Footer lang={lang} siteSettings={siteSettings} />
+      </div>
+    );
+  }
 
   // Manejo sobrio si se ingresa una ruta de categoría inexistente
   if (!category) {
@@ -64,7 +84,7 @@ export default function GalleryPage({ lang = DEFAULT_LANGUAGE }) {
             ← {t.gallery.backToHome}
           </Link>
         </main>
-        <Footer lang={lang} />
+        <Footer lang={lang} siteSettings={siteSettings} />
       </div>
     );
   }
@@ -74,7 +94,7 @@ export default function GalleryPage({ lang = DEFAULT_LANGUAGE }) {
   const isSacredArt = category.slug === 'arte-religioso';
 
   // Filtramos obras visibles de la categoría y ordenamos de más reciente a más antigua
-  const categoryArtworks = mockArtworks
+  const categoryArtworks = artworks
     .filter((art) => art.category_id === category.id && art.is_visible)
     .sort((a, b) => {
       const yearDiff = (b.year ?? 0) - (a.year ?? 0);
@@ -181,6 +201,7 @@ export default function GalleryPage({ lang = DEFAULT_LANGUAGE }) {
                   artwork={artwork}
                   lang={lang}
                   isSacredArt={isSacredArt}
+                  whatsappNumber={siteSettings.whatsapp_number}
                   onSelect={setSelectedArtwork}
                 />
               </Reveal>
@@ -210,10 +231,11 @@ export default function GalleryPage({ lang = DEFAULT_LANGUAGE }) {
       <ArtworkModal
         artwork={selectedArtwork}
         lang={lang}
+        whatsappNumber={siteSettings.whatsapp_number}
         onClose={() => setSelectedArtwork(null)}
       />
 
-      <Footer lang={lang} />
+      <Footer lang={lang} siteSettings={siteSettings} />
     </div>
   );
 }

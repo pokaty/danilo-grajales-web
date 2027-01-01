@@ -9,10 +9,13 @@ import { buildWhatsAppUrl, mockSiteSettings } from '../data/mockData';
  * - El bloque de texto y botones descansa en la esquina inferior derecha (`items-end justify-end`),
  *   liberando el centro y el costado izquierdo para que el sujeto de la obra respire sin obstrucciones.
  */
-export default function Hero({ lang = DEFAULT_LANGUAGE }) {
+export default function Hero({ lang = DEFAULT_LANGUAGE, siteSettings = mockSiteSettings }) {
   const t = translations[lang] ?? translations[DEFAULT_LANGUAGE];
-  const slogan = getLocalizedField(mockSiteSettings, 'slogan', lang);
-  const commissionHref = buildWhatsAppUrl(t.commissions.whatsappMessage);
+  const slogan = getLocalizedField(siteSettings, 'slogan', lang);
+  const commissionHref = buildWhatsAppUrl(
+    t.commissions.whatsappMessage,
+    siteSettings.whatsapp_number
+  );
 
   return (
     <section
@@ -21,7 +24,7 @@ export default function Hero({ lang = DEFAULT_LANGUAGE }) {
     >
       {/* Imagen de portada con prioridad alta de carga y recorte proporcional */}
       <img
-        src={mockSiteSettings.hero_image_url}
+        src={siteSettings.hero_image_url}
         alt={slogan}
         fetchPriority="high"
         className="absolute inset-0 h-full w-full object-cover object-center"

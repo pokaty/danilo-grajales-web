@@ -25,6 +25,7 @@ export default function ArtworkCard({
   artwork,
   lang = DEFAULT_LANGUAGE,
   isSacredArt = false,
+  whatsappNumber,
   onSelect,
 }) {
   const t = translations[lang] ?? translations[DEFAULT_LANGUAGE];
@@ -33,7 +34,7 @@ export default function ArtworkCard({
   const technique = getLocalizedField(artwork, 'technique', lang);
   const statusLabel = t.gallery.status[artwork.status] ?? artwork.status;
   const statusStyle = STATUS_STYLES[artwork.status] ?? STATUS_STYLES.disponible;
-  const inquiryHref = buildWhatsAppUrl(t.gallery.whatsappMessage(title));
+  const inquiryHref = buildWhatsAppUrl(t.gallery.whatsappMessage(title), whatsappNumber);
 
   // Unimos medidas y año en una sola línea sobria solo con los campos disponibles
   const metaDetails = [artwork.dimensions, artwork.year].filter(Boolean).join(' · ');

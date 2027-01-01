@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Reveal from './Reveal';
 import { DEFAULT_LANGUAGE, translations } from '../i18n/translations';
-import { buildWhatsAppUrl } from '../data/mockData';
+import { buildWhatsAppUrl, mockSiteSettings } from '../data/mockData';
 
 /**
  * Sección interactiva de Encargos (`#encargos`).
@@ -13,7 +13,10 @@ import { buildWhatsAppUrl } from '../data/mockData';
  * fricción del visitante: le muestra exactamente el mensaje que se enviará antes de abrir
  * WhatsApp y le da confianza al aclararle que puede editarlo.
  */
-export default function CommissionsSection({ lang = DEFAULT_LANGUAGE }) {
+export default function CommissionsSection({
+  lang = DEFAULT_LANGUAGE,
+  siteSettings = mockSiteSettings,
+}) {
   const t = translations[lang] ?? translations[DEFAULT_LANGUAGE];
 
   // Guardamos el `id` de la categoría seleccionada (no el texto) para que al cambiar entre
@@ -28,7 +31,8 @@ export default function CommissionsSection({ lang = DEFAULT_LANGUAGE }) {
 
   // Mensaje dinámico sincronizado entre la vista previa tipo chat y el enlace de WhatsApp
   const previewMessage = t.commissions.buildCategoryMessage(selectedCategory.label);
-  const whatsappHref = buildWhatsAppUrl(previewMessage);
+  const whatsappNumber = siteSettings.whatsapp_number || mockSiteSettings.whatsapp_number;
+  const whatsappHref = buildWhatsAppUrl(previewMessage, whatsappNumber);
 
   return (
     /*
@@ -126,7 +130,7 @@ export default function CommissionsSection({ lang = DEFAULT_LANGUAGE }) {
                         {t.commissions.previewContactName}
                       </p>
                       <p className="mt-1 font-sans text-[0.65rem] uppercase tracking-[0.18em] text-oro-viejo">
-                        WhatsApp · +57 3113070624
+                        WhatsApp · +{whatsappNumber.slice(0, 2)} {whatsappNumber.slice(2)}
                       </p>
                     </div>
                     <span className="font-sans text-[0.62rem] uppercase tracking-[0.16em] text-marfil/70">

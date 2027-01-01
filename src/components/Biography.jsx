@@ -8,10 +8,16 @@ import { buildWhatsAppUrl, mockSiteSettings } from '../data/mockData';
  * Muestra la foto de Danilo (`/demo/biografia.jpg`), un texto conciso en ES/EN proveniente
  * de `mockSiteSettings` y un acceso directo a encargos por WhatsApp.
  */
-export default function Biography({ lang = DEFAULT_LANGUAGE }) {
+export default function Biography({
+  lang = DEFAULT_LANGUAGE,
+  siteSettings = mockSiteSettings,
+}) {
   const t = translations[lang] ?? translations[DEFAULT_LANGUAGE];
-  const bioText = getLocalizedField(mockSiteSettings, 'bio', lang);
-  const commissionHref = buildWhatsAppUrl(t.commissions.whatsappMessage);
+  const bioText = getLocalizedField(siteSettings, 'bio', lang);
+  const commissionHref = buildWhatsAppUrl(
+    t.commissions.whatsappMessage,
+    siteSettings.whatsapp_number
+  );
 
   return (
     /*
@@ -34,7 +40,7 @@ export default function Biography({ lang = DEFAULT_LANGUAGE }) {
             */}
             <div className="aspect-[4/3] w-full overflow-hidden bg-carbon/5">
               <img
-                src={mockSiteSettings.bio_image_url}
+                src={siteSettings.bio_image_url}
                 alt={t.biography.photoAlt}
                 loading="lazy"
                 className="h-full w-full object-cover object-top"

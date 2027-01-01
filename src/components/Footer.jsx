@@ -7,14 +7,18 @@ import { buildWhatsAppUrl, mockSiteSettings } from '../data/mockData';
  * Cierra las páginas públicas sobre fondo `carbon` con tipografía `marfil` y acentos
  * en `oro-viejo`, reuniendo WhatsApp, correo electrónico e Instagram desde `mockSiteSettings`.
  */
-export default function Footer({ lang = DEFAULT_LANGUAGE }) {
+export default function Footer({
+  lang = DEFAULT_LANGUAGE,
+  siteSettings = mockSiteSettings,
+}) {
   const t = translations[lang] ?? translations[DEFAULT_LANGUAGE];
-  const slogan = getLocalizedField(mockSiteSettings, 'slogan', lang);
-  const whatsappHref = buildWhatsAppUrl(t.commissions.whatsappMessage);
+  const slogan = getLocalizedField(siteSettings, 'slogan', lang);
+  const whatsappNumber = siteSettings.whatsapp_number || mockSiteSettings.whatsapp_number;
+  const whatsappHref = buildWhatsAppUrl(t.commissions.whatsappMessage, whatsappNumber);
   const currentYear = new Date().getFullYear();
 
-  const instagramHandle = mockSiteSettings.instagram_url
-    ? `@${mockSiteSettings.instagram_url.replace(/\/+$/, '').split('/').pop()}`
+  const instagramHandle = siteSettings.instagram_url
+    ? `@${siteSettings.instagram_url.replace(/\/+$/, '').split('/').pop()}`
     : '@danilograjales';
 
   return (
@@ -54,31 +58,31 @@ export default function Footer({ lang = DEFAULT_LANGUAGE }) {
                   rel="noopener noreferrer"
                   className="text-marfil/90 underline decoration-oro-viejo/40 underline-offset-4 transition-colors hover:text-oro-viejo"
                 >
-                  +57 3113070624
+                  +{whatsappNumber.slice(0, 2)} {whatsappNumber.slice(2)}
                 </a>
               </li>
 
-              {mockSiteSettings.contact_email && (
+              {siteSettings.contact_email && (
                 <li className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
                   <span className="w-36 text-xs uppercase tracking-[0.16em] text-oro-viejo/90">
                     {t.contact.emailLabel}
                   </span>
                   <a
-                    href={`mailto:${mockSiteSettings.contact_email}`}
+                    href={`mailto:${siteSettings.contact_email}`}
                     className="text-marfil/90 underline decoration-oro-viejo/40 underline-offset-4 transition-colors hover:text-oro-viejo"
                   >
-                    {mockSiteSettings.contact_email}
+                    {siteSettings.contact_email}
                   </a>
                 </li>
               )}
 
-              {mockSiteSettings.instagram_url && (
+              {siteSettings.instagram_url && (
                 <li className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
                   <span className="w-36 text-xs uppercase tracking-[0.16em] text-oro-viejo/90">
                     {t.contact.instagramLabel}
                   </span>
                   <a
-                    href={mockSiteSettings.instagram_url}
+                    href={siteSettings.instagram_url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-marfil/90 underline decoration-oro-viejo/40 underline-offset-4 transition-colors hover:text-oro-viejo"
