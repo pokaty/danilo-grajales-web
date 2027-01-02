@@ -16,5 +16,5 @@ jobs:
         # curl hace una petición GET pidiendo solo 1 fila de la tabla 'categories'.
         # Las variables ${{ secrets... }} ocultan tus llaves reales para que nadie las vea en el código.
         run: |
-          curl -f "${{ secrets.SUPABASE_URL }}/rest/v1/categories?select=id&limit=1" \
-            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}"
+          curl -f "${{ secrets.VITE_SUPABASE_URL }}/rest/v1/categories?select=id&limit=1" \
+            -H "apikey: ${{ secrets.VITE_SUPABASE_ANON_KEY }}"
