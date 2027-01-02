@@ -104,7 +104,7 @@ export default function AdminLoginPage() {
               autoComplete="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="danilograjales4@gmail.com"
+              placeholder="correo@gmail.com"
               className="mt-2 w-full rounded-sm border border-oro-viejo/50 bg-marfil px-3.5 py-2.5 font-sans text-sm text-carbon placeholder:text-sepia/50 focus:border-ocre focus:outline-none"
             />
           </div>
