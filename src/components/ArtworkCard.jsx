@@ -16,7 +16,8 @@ const STATUS_STYLES = {
  * Tarjeta editorial individual para cada obra en la galería.
  *
  * Decisiones clave:
- * - Foto limpia en `aspect-[4/3]` + `object-cover` sin badges encima para que mande la pintura.
+ * - Contenedor uniforme (`aspect-[4/3]`) con fondo suave `bg-oro-viejo/10` y `object-contain`
+ *   para mostrar pinturas horizontales, verticales o cuadradas completas sin recortar bordes.
  * - Al hacer clic en la imagen se dispara `onSelect(artwork)` para inspeccionarla en grande
  *   dentro de `ArtworkModal`.
  * - Sin precios: cada obra ofrece un botón "Consultar" directo a WhatsApp con trato formal.
@@ -46,20 +47,22 @@ export default function ArtworkCard({
       }`}
     >
       {/*
-        Envolvemos la imagen en un <button> semántico (en vez de poner onClick en un <div>):
-        así los usuarios de teclado pueden enfocar la pintura con Tab y abrir el visor con Enter.
+        Contenedor uniforme (`aspect-[4/3]`) con relleno y fondo cálido suave (`bg-oro-viejo/10`)
+        actuando como paspartú de galería: mantiene todas las tarjetas alineadas en la cuadrícula
+        mientras `object-contain` respeta los bordes reales de obras verticales, cuadradas y horizontales.
+        Usamos <button> semántico para que sea accesible desde teclado (Tab + Enter).
       */}
       <button
         type="button"
         onClick={() => onSelect?.(artwork)}
         aria-label={t.gallery.inspectArtworkLabel(title)}
-        className="block aspect-[4/3] w-full cursor-zoom-in overflow-hidden bg-carbon/10 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ocre"
+        className="flex aspect-[4/3] w-full cursor-zoom-in items-center justify-center overflow-hidden bg-oro-viejo/10 p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ocre"
       >
         <img
           src={artwork.image_url}
           alt={title}
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          className="max-h-full max-w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
         />
       </button>
 

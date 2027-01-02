@@ -179,7 +179,7 @@ export default function AdminArtworksTab({ artworks = [], categories = [], onCha
       <div>
         <h2 className="font-serif text-3xl font-semibold text-carbon">Catálogo de obras</h2>
         <p className="mt-1 font-sans text-sm text-sepia">
-          Suba nuevas pinturas en proporción 4:3, cambie su estado o decida si permanecen visibles en la galería.
+          Suba pinturas horizontales, verticales o cuadradas sin recorte, cambie su estado o decida si permanecen visibles en la galería.
         </p>
       </div>
 
@@ -217,21 +217,25 @@ export default function AdminArtworksTab({ artworks = [], categories = [], onCha
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Columna de foto con vista previa 4:3 exacta a la galería pública */}
+          {/*
+            Vista previa con `object-contain` dentro de un marco uniforme suave (`bg-oro-viejo/10`):
+            así Danilo verifica la pintura completa sin recortes, sin importar si es horizontal,
+            vertical o cuadrada.
+          */}
           <div className="space-y-3 lg:col-span-4">
             <label className="block font-sans text-xs font-medium uppercase tracking-[0.16em] text-sepia">
-              Fotografía (encuadre 4:3) *
+              Fotografía de la obra (cualquier proporción) *
             </label>
-            <div className="aspect-[4/3] w-full overflow-hidden rounded-sm border border-oro-viejo/40 bg-carbon/5">
+            <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-sm border border-oro-viejo/40 bg-oro-viejo/10 p-2">
               {form.image_url ? (
                 <img
                   src={form.image_url}
                   alt="Vista previa de obra"
-                  className="h-full w-full object-cover"
+                  className="max-h-full max-w-full object-contain"
                 />
               ) : (
                 <div className="flex h-full items-center justify-center px-4 text-center font-sans text-xs text-sepia">
-                  Suba una foto para ver cómo quedará recortada en 4:3
+                  Suba una foto horizontal, vertical o cuadrada para verla completa sin recortes
                 </div>
               )}
             </div>
@@ -438,11 +442,12 @@ export default function AdminArtworksTab({ artworks = [], categories = [], onCha
             }`}
           >
             <div className="flex gap-4">
-              <div className="aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-sm border border-oro-viejo/30 bg-carbon/5">
+              {/* Miniatura con `object-contain` para que Danilo distinga cada obra completa sin recorte */}
+              <div className="flex aspect-[4/3] w-28 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-oro-viejo/30 bg-oro-viejo/10 p-1.5">
                 <img
                   src={artwork.image_url}
                   alt={artwork.title_es}
-                  className="h-full w-full object-cover"
+                  className="max-h-full max-w-full object-contain"
                 />
               </div>
 
